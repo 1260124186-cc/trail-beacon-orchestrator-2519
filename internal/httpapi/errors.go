@@ -20,6 +20,8 @@ func (ErrorMapper) Status(err error) int {
 		return http.StatusBadRequest
 	case errors.Is(err, domain.ErrInvalidMaintenance):
 		return http.StatusBadRequest
+	case errors.Is(err, domain.ErrRequestCanceled):
+		return http.StatusRequestTimeout
 	default:
 		return http.StatusInternalServerError
 	}

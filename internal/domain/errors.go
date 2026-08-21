@@ -31,7 +31,7 @@ func IsNotFound(err error) bool {
 	return errors.Is(err, ErrBeaconNotFound) || errors.Is(err, ErrRouteNotFound)
 }
 func IsClientError(err error) bool {
-	return errors.Is(err, ErrInvalidBeacon) || errors.Is(err, ErrInvalidSignal) || errors.Is(err, ErrInvalidMaintenance) || errors.Is(err, ErrSignalTooOld) || errors.Is(err, ErrBeaconSilenced)
+	return errors.Is(err, ErrInvalidBeacon) || errors.Is(err, ErrInvalidSignal) || errors.Is(err, ErrInvalidMaintenance) || errors.Is(err, ErrSignalTooOld) || errors.Is(err, ErrBeaconSilenced) || errors.Is(err, ErrRequestCanceled)
 }
 
 var ErrRequestCanceled = errors.New("request canceled")

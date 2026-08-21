@@ -20,6 +20,9 @@ func writeError(w http.ResponseWriter, err error) {
 	if errors.Is(err, domain.ErrBeaconExists) {
 		status = http.StatusConflict
 	}
+	if errors.Is(err, domain.ErrRequestCanceled) {
+		status = http.StatusRequestTimeout
+	}
 	writeJSON(w, status, apiResponse{Error: err.Error()})
 }
 func decode(r *http.Request, target any) error { return json.NewDecoder(r.Body).Decode(target) }

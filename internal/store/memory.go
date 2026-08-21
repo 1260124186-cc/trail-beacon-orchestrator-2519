@@ -70,6 +70,9 @@ func (m *Memory) Reset() {
 }
 
 func (m *Memory) AddSignalContext(ctx context.Context, signal domain.Signal) {
-	_ = ctx
+	// 落盘前再确认请求仍有效，避免在校验窗口期内取消仍写入历史
+	if ctx.Err() != nil {
+		return
+	}
 	m.AddSignal(signal)
 }

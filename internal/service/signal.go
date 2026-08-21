@@ -22,7 +22,10 @@ func (s *SignalService) Ingest(id string, signal domain.Signal) (domain.Beacon, 
 }
 
 func (s *SignalService) IngestContext(ctx context.Context, id string, signal domain.Signal) (domain.Beacon, error) {
-	_ = ctx
+	// 请求生命周期已结束（取消或连接断开）则直接放弃，不写入信标状态与信号历史
+	if err := ctx.Err(); err != nil {
+		return domain.Beacon{}, domain.ErrRequestCanceled
+	}
 	b, ok := s.Store.GetBeacon(id)
 	if !ok {
 		return domain.Beacon{}, domain.ErrBeaconNotFound
@@ -38,6 +41,10 @@ func (s *SignalService) IngestContext(ctx context.Context, id string, signal dom
 	signal.ReceivedAt = s.Clock.Now()
 	b.ApplySignal(signal)
 	b = aggregation.Refresh(b, s.Clock.Now())
+	// 落盘前最后确认请求仍有效，避免校验窗口期内取消仍写入信标状态
+	if err := ctx.Err(); err != nil {
+		return domain.Beacon{}, domain.ErrRequestCanceled
+	}
 	s.Store.SaveBeacon(b)
 	s.Store.AddSignalContext(ctx, signal)
 	return b, nil
