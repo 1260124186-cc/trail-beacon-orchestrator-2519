@@ -17,6 +17,7 @@ func NewRouteService(s *store.Memory, c clock.Clock) *RouteService {
 	return &RouteService{Store: s, Clock: c}
 }
 func (s *RouteService) Snapshot(route string) domain.RouteSnapshot {
+	// A route may contain nodes that have never sent a signal.
 	return aggregation.BuildSnapshot(normalize.Route(route), s.Store.ListByRoute(normalize.Route(route)), s.Clock.Now())
 }
 func (s *RouteService) Routes() []string { return s.Store.SnapshotRoutes() }

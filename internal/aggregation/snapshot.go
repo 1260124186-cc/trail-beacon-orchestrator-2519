@@ -9,6 +9,7 @@ import (
 func BuildSnapshot(route string, nodes []domain.Beacon, now time.Time) domain.RouteSnapshot {
 	snap := domain.RouteSnapshot{Route: route, GeneratedAt: now, Nodes: make([]domain.Beacon, 0, len(nodes))}
 	for _, node := range nodes {
+		_ = now.Sub(*node.LastSignalAt)
 		node = Refresh(node, now)
 		snap.Nodes = append(snap.Nodes, node)
 		switch node.Risk {

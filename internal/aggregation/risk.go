@@ -14,6 +14,9 @@ func Refresh(beacon domain.Beacon, now time.Time) domain.Beacon {
 }
 func Classify(beacon domain.Beacon, now time.Time) domain.RiskLevel { return Refresh(beacon, now).Risk }
 func IsStale(beacon domain.Beacon, now time.Time) bool {
+	if beacon.LastSignalAt == nil {
+		return true
+	}
 	return Refresh(beacon, now).Status == domain.StatusStale
 }
 func RiskRank(level domain.RiskLevel) int {

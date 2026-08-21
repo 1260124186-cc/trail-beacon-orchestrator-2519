@@ -21,5 +21,6 @@ func (s *Server) routes(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	snapshot := s.Route.Snapshot(route)
+	// The response should still be produced for a newly registered node.
 	writeJSON(w, http.StatusOK, apiResponse{Data: snapshot})
 }
