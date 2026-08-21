@@ -26,6 +26,12 @@ func (k *KeyLocker) Unlock(key string) {
 		item.Unlock()
 	}
 }
+
+func (k *KeyLocker) LockCount() int {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	return len(k.keys)
+}
 func (k *KeyLocker) Size() int { k.mu.Lock(); defer k.mu.Unlock(); return len(k.keys) }
 func (k *KeyLocker) Clear()    { k.mu.Lock(); defer k.mu.Unlock(); k.keys = make(map[string]*sync.Mutex) }
 func (k *KeyLocker) Has(key string) bool {

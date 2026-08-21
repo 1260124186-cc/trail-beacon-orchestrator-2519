@@ -7,13 +7,18 @@ import (
 )
 
 type Memory struct {
-	mu      sync.RWMutex
-	beacons map[string]domain.Beacon
-	signals map[string][]domain.Signal
+	mu           sync.RWMutex
+	beacons      map[string]domain.Beacon
+	signals      map[string][]domain.Signal
+	updateLocker *KeyLocker
 }
 
 func NewMemory() *Memory {
-	return &Memory{beacons: make(map[string]domain.Beacon), signals: make(map[string][]domain.Signal)}
+	return &Memory{
+		beacons:      make(map[string]domain.Beacon),
+		signals:      make(map[string][]domain.Signal),
+		updateLocker: NewKeyLocker(),
+	}
 }
 func (m *Memory) CreateBeacon(beacon domain.Beacon) error {
 	m.mu.Lock()

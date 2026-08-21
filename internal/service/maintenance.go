@@ -25,6 +25,7 @@ func (s *MaintenanceService) Record(id, note, operator string) (domain.Beacon, e
 		return domain.Beacon{}, err
 	}
 	b := tx.Beacon()
+	defer tx.Rollback()
 	b.ApplyMaintenance(domain.MaintenanceNote{Note: normalize.Note(note), Operator: normalize.Operator(operator), RecordedAt: s.Clock.Now()})
 	tx.SetBeacon(b)
 	if err := tx.Commit(); err != nil {
