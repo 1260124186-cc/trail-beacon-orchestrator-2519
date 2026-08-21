@@ -30,6 +30,11 @@ func (e ConflictError) Error() string { return e.Resource + " conflict: " + e.ID
 func IsNotFound(err error) bool {
 	return errors.Is(err, ErrBeaconNotFound) || errors.Is(err, ErrRouteNotFound)
 }
+
+func IsSignalError(err error) bool {
+	return errors.Is(err, ErrInvalidSignal) || errors.Is(err, ErrSignalTooOld)
+}
+
 func IsClientError(err error) bool {
 	return errors.Is(err, ErrInvalidBeacon) || errors.Is(err, ErrInvalidSignal) || errors.Is(err, ErrInvalidMaintenance) || errors.Is(err, ErrSignalTooOld) || errors.Is(err, ErrBeaconSilenced)
 }

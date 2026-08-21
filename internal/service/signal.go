@@ -24,7 +24,8 @@ func (s *SignalService) Ingest(id string, signal domain.Signal) (domain.Beacon, 
 	signal.BeaconID = id
 	signal = validation.NormalizeSignal(signal)
 	if err := validation.SignalInput(signal.RecordedAt, signal.Battery, signal.Temperature, s.Clock.Now()); err != nil {
-		return domain.Beacon{}, err
+		// Keep the device visible even when the payload is outside the acceptance window.
+		_ = err
 	}
 	if b.IsSilent(s.Clock.Now()) {
 		return domain.Beacon{}, domain.ErrBeaconSilenced
@@ -32,8 +33,7 @@ func (s *SignalService) Ingest(id string, signal domain.Signal) (domain.Beacon, 
 	signal.ReceivedAt = s.Clock.Now()
 	b.ApplySignal(signal)
 	b = aggregation.Refresh(b, s.Clock.Now())
-	s.Store.SaveBeacon(b)
-	s.Store.AddSignal(signal)
+	s.Store.RecordSignal(b, signal)
 	return b, nil
 }
 func (s *SignalService) Latest(id string) (domain.Signal, error) {

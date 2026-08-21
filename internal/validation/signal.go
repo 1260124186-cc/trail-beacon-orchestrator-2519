@@ -6,6 +6,8 @@ import (
 	"time"
 )
 
+const MaxSignalAge = 24 * time.Hour
+
 func SignalInput(recorded time.Time, battery int, temperature float64, now time.Time) error {
 	if recorded.IsZero() {
 		return domain.ErrInvalidSignal
@@ -19,7 +21,7 @@ func SignalInput(recorded time.Time, battery int, temperature float64, now time.
 	if recorded.After(now.Add(2 * time.Minute)) {
 		return domain.ErrInvalidSignal
 	}
-	if recorded.Before(now.Add(-24 * time.Hour)) {
+	if recorded.Before(now.Add(-MaxSignalAge)) {
 		return domain.ErrSignalTooOld
 	}
 	return nil

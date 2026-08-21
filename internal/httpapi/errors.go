@@ -18,6 +18,8 @@ func (ErrorMapper) Status(err error) int {
 		return http.StatusBadRequest
 	case errors.Is(err, domain.ErrInvalidSignal):
 		return http.StatusBadRequest
+	case errors.Is(err, domain.ErrSignalTooOld):
+		return http.StatusBadRequest
 	case errors.Is(err, domain.ErrInvalidMaintenance):
 		return http.StatusBadRequest
 	default:

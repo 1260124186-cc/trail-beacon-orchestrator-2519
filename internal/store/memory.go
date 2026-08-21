@@ -40,6 +40,13 @@ func (m *Memory) AddSignal(signal domain.Signal) {
 	defer m.mu.Unlock()
 	m.signals[signal.BeaconID] = append(m.signals[signal.BeaconID], signal)
 }
+
+func (m *Memory) RecordSignal(beacon domain.Beacon, signal domain.Signal) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.beacons[beacon.ID] = beacon
+	m.signals[signal.BeaconID] = append(m.signals[signal.BeaconID], signal)
+}
 func (m *Memory) ListByRoute(route string) []domain.Beacon {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
