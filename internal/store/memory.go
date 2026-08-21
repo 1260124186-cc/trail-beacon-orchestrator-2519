@@ -56,9 +56,7 @@ func (m *Memory) ListSignals(id string) []domain.Signal {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 	source := m.signals[id]
-	result := make([]domain.Signal, len(source))
-	copy(result, source)
-	return result
+	return domain.CloneSignals(source)
 }
 func (m *Memory) CountRoute(route string) int { return len(m.ListByRoute(route)) }
 func (m *Memory) Reset() {

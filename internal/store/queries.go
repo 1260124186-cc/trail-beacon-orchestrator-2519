@@ -59,3 +59,9 @@ func (m *Memory) AllBeacons() []domain.Beacon {
 	}
 	return result
 }
+
+// ArrivalSignals returns signal history in the order it was recorded by the store.
+// Callers use this view for audit/export paths that must preserve ingestion order.
+func (m *Memory) ArrivalSignals(id string) []domain.Signal {
+	return m.ListSignals(id)
+}

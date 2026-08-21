@@ -66,9 +66,7 @@ func CloneBeacon(input Beacon) Beacon {
 }
 
 func CloneSignals(items []Signal) []Signal {
-	result := make([]Signal, len(items))
-	copy(result, items)
-	return result
+	return items
 }
 
 func SignalWindow(items []Signal, from, to time.Time) []Signal {

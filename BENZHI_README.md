@@ -1,4 +1,4 @@
-# trail-beacon-orchestrator-2519 Docker 交付说明
+# trail-beacon-orchestrator__009 Docker 交付说明
 
 ## 项目概览
 - Trail Beacon Orchestrator 是一个面向山地巡护团队的 Go HTTP 服务，用于登记路线信标、接收心跳读数、生成路线状态快照并记录现场维护备注。它使用内存存储，适合本地演示和离线测试。
@@ -20,8 +20,8 @@ go run ./cmd/trailbeacon
 ## Docker 构建
 
 ```bash
-./build_benzhi_docker.sh trail-beacon-orchestrator-2519-benzhi linux/amd64
-docker run --rm -it trail-beacon-orchestrator-2519-benzhi bash
+./build_benzhi_docker.sh trail-beacon-orchestrator__009-benzhi linux/amd64
+docker run --rm -it trail-beacon-orchestrator__009-benzhi bash
 ```
 
 ## 环境
