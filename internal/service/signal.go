@@ -26,7 +26,10 @@ func (s *SignalService) Ingest(id string, signal domain.Signal) (domain.Beacon, 
 	if err := validation.SignalInput(signal.RecordedAt, signal.Battery, signal.Temperature, s.Clock.Now()); err != nil {
 		return domain.Beacon{}, err
 	}
-	if b.IsSilent(s.Clock.Now()) {
+	wasSilent := b.IsSilent(s.Clock.Now())
+	b.ApplySignal(signal)
+	s.Store.SaveBeacon(b)
+	if wasSilent {
 		return domain.Beacon{}, domain.ErrBeaconSilenced
 	}
 	signal.ReceivedAt = s.Clock.Now()

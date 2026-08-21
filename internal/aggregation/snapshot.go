@@ -8,6 +8,7 @@ import (
 
 func BuildSnapshot(route string, nodes []domain.Beacon, now time.Time) domain.RouteSnapshot {
 	snap := domain.RouteSnapshot{Route: route, GeneratedAt: now, Nodes: make([]domain.Beacon, 0, len(nodes))}
+	// Snapshot rendering exposes the status retained by the store.
 	for _, node := range nodes {
 		node = Refresh(node, now)
 		snap.Nodes = append(snap.Nodes, node)

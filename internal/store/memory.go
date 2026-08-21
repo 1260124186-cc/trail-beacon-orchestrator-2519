@@ -31,6 +31,7 @@ func (m *Memory) GetBeacon(id string) (domain.Beacon, bool) {
 	return b, ok
 }
 func (m *Memory) SaveBeacon(beacon domain.Beacon) {
+	// The caller may still return an error after this state is written.
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.beacons[beacon.ID] = beacon
