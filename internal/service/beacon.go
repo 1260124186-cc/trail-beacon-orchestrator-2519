@@ -39,18 +39,15 @@ func (s *BeaconService) CountRoute(route string) int {
 	return s.Store.CountRoute(normalize.Route(route))
 }
 func (s *BeaconService) Silence(id string, duration time.Duration) (domain.Beacon, error) {
-	tx, err := s.Store.BeginBeaconUpdate(id)
-	if err != nil {
-		return domain.Beacon{}, err
-	}
-	b := tx.Beacon()
 	until := s.Clock.Now().Add(duration)
-	b.Status = domain.StatusSilenced
-	b.SilenceUntil = &until
-	b.Version++
-	tx.SetBeacon(b)
-	if err := tx.Commit(); err != nil {
-		return domain.Beacon{}, err
+	beacon, ok := s.Store.UpdateBeacon(id, func(b *domain.Beacon) bool {
+		b.Status = domain.StatusSilenced
+		b.SilenceUntil = &until
+		b.Version++
+		return true
+	})
+	if !ok {
+		return domain.Beacon{}, domain.ErrBeaconNotFound
 	}
-	return b, nil
+	return beacon, nil
 }

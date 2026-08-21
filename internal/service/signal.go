@@ -17,25 +17,29 @@ func NewSignalService(s *store.Memory, c clock.Clock) *SignalService {
 	return &SignalService{Store: s, Clock: c}
 }
 func (s *SignalService) Ingest(id string, signal domain.Signal) (domain.Beacon, error) {
-	b, ok := s.Store.GetBeacon(id)
-	if !ok {
-		return domain.Beacon{}, domain.ErrBeaconNotFound
-	}
 	signal.BeaconID = id
 	signal = validation.NormalizeSignal(signal)
 	if err := validation.SignalInput(signal.RecordedAt, signal.Battery, signal.Temperature, s.Clock.Now()); err != nil {
 		return domain.Beacon{}, err
 	}
-	if b.IsSilent(s.Clock.Now()) {
+	if _, ok := s.Store.GetBeacon(id); !ok {
+		return domain.Beacon{}, domain.ErrBeaconNotFound
+	}
+	now := s.Clock.Now()
+	signal.ReceivedAt = now
+	beacon, committed := s.Store.UpdateBeaconWithSignal(id, signal, func(b *domain.Beacon) bool {
+		if b.IsSilent(now) {
+			return false
+		}
+		b.ApplySignal(signal)
+		*b = aggregation.Refresh(*b, now)
+		b.Version++
+		return true
+	})
+	if !committed {
 		return domain.Beacon{}, domain.ErrBeaconSilenced
 	}
-	signal.ReceivedAt = s.Clock.Now()
-	b.ApplySignal(signal)
-	b = aggregation.Refresh(b, s.Clock.Now())
-	b.Version++
-	s.Store.SaveBeacon(b)
-	s.Store.AddSignal(signal)
-	return b, nil
+	return beacon, nil
 }
 func (s *SignalService) Latest(id string) (domain.Signal, error) {
 	signal, ok := s.Store.LatestSignal(id)

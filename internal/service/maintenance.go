@@ -20,30 +20,25 @@ func (s *MaintenanceService) Record(id, note, operator string) (domain.Beacon, e
 	if err := validation.MaintenanceInput(note, operator); err != nil {
 		return domain.Beacon{}, err
 	}
-	tx, err := s.Store.BeginBeaconUpdate(normalize.Identifier(id))
-	if err != nil {
-		return domain.Beacon{}, err
+	recordedAt := s.Clock.Now()
+	beacon, ok := s.Store.UpdateBeacon(normalize.Identifier(id), func(b *domain.Beacon) bool {
+		b.ApplyMaintenance(domain.MaintenanceNote{Note: normalize.Note(note), Operator: normalize.Operator(operator), RecordedAt: recordedAt})
+		return true
+	})
+	if !ok {
+		return domain.Beacon{}, domain.ErrBeaconNotFound
 	}
-	b := tx.Beacon()
-	b.ApplyMaintenance(domain.MaintenanceNote{Note: normalize.Note(note), Operator: normalize.Operator(operator), RecordedAt: s.Clock.Now()})
-	tx.SetBeacon(b)
-	if err := tx.Commit(); err != nil {
-		return domain.Beacon{}, err
-	}
-	return b, nil
+	return beacon, nil
 }
 func (s *MaintenanceService) Clear(id string) (domain.Beacon, error) {
-	tx, err := s.Store.BeginBeaconUpdate(id)
-	if err != nil {
-		return domain.Beacon{}, err
+	beacon, ok := s.Store.UpdateBeacon(id, func(b *domain.Beacon) bool {
+		b.Status = domain.StatusActive
+		b.MaintenanceNote = nil
+		b.Version++
+		return true
+	})
+	if !ok {
+		return domain.Beacon{}, domain.ErrBeaconNotFound
 	}
-	b := tx.Beacon()
-	b.Status = domain.StatusActive
-	b.MaintenanceNote = nil
-	b.Version++
-	tx.SetBeacon(b)
-	if err := tx.Commit(); err != nil {
-		return domain.Beacon{}, err
-	}
-	return b, nil
+	return beacon, nil
 }
