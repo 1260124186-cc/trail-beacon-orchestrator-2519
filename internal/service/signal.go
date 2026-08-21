@@ -32,6 +32,7 @@ func (s *SignalService) Ingest(id string, signal domain.Signal) (domain.Beacon, 
 	signal.ReceivedAt = s.Clock.Now()
 	b.ApplySignal(signal)
 	b = aggregation.Refresh(b, s.Clock.Now())
+	b.Version++
 	s.Store.SaveBeacon(b)
 	s.Store.AddSignal(signal)
 	return b, nil

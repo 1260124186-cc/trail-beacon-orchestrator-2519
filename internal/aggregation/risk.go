@@ -8,6 +8,7 @@ import (
 const DefaultStaleAfter = 15 * time.Minute
 
 func Refresh(beacon domain.Beacon, now time.Time) domain.Beacon {
+	beacon.Risk = beacon.EffectiveRisk(now, DefaultStaleAfter)
 	beacon.Status = beacon.EffectiveStatus(now, DefaultStaleAfter)
 	beacon.Risk = beacon.EffectiveRisk(now, DefaultStaleAfter)
 	return beacon

@@ -25,19 +25,13 @@ func (m *Memory) CreateBeacon(beacon domain.Beacon) error {
 	return nil
 }
 func (m *Memory) GetBeacon(id string) (domain.Beacon, bool) {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
 	b, ok := m.beacons[id]
 	return b, ok
 }
 func (m *Memory) SaveBeacon(beacon domain.Beacon) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
 	m.beacons[beacon.ID] = beacon
 }
 func (m *Memory) AddSignal(signal domain.Signal) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
 	m.signals[signal.BeaconID] = append(m.signals[signal.BeaconID], signal)
 }
 func (m *Memory) ListByRoute(route string) []domain.Beacon {

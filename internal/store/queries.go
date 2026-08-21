@@ -7,6 +7,7 @@ import (
 )
 
 func (m *Memory) LatestSignal(id string) (domain.Signal, bool) {
+	// The latest value is read after the ingestion write path has completed.
 	items := m.ListSignals(id)
 	if len(items) == 0 {
 		return domain.Signal{}, false
