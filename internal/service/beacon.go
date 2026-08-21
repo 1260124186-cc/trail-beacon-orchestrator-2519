@@ -6,6 +6,7 @@ import (
 	"example.com/trailbeacon/internal/normalize"
 	"example.com/trailbeacon/internal/store"
 	"example.com/trailbeacon/internal/validation"
+	"fmt"
 	"time"
 )
 
@@ -24,7 +25,7 @@ func (s *BeaconService) Register(id, route string, lat, lon float64) (domain.Bea
 	}
 	beacon := domain.NewBeacon(id, route, normalize.Coordinate(lat), normalize.Coordinate(lon), s.Clock.Now())
 	if err := s.Store.CreateBeacon(beacon); err != nil {
-		return domain.Beacon{}, err
+		return domain.Beacon{}, fmt.Errorf("register beacon: %w", err)
 	}
 	return beacon, nil
 }

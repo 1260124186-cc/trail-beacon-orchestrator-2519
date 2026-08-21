@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"encoding/json"
-	"errors"
 	"example.com/trailbeacon/internal/domain"
 	"net/http"
 )
@@ -14,10 +13,10 @@ func writeJSON(w http.ResponseWriter, status int, value any) {
 }
 func writeError(w http.ResponseWriter, err error) {
 	status := http.StatusBadRequest
-	if errors.Is(err, domain.ErrBeaconNotFound) {
+	if err == domain.ErrBeaconNotFound {
 		status = http.StatusNotFound
 	}
-	if errors.Is(err, domain.ErrBeaconExists) {
+	if err == domain.ErrBeaconExists {
 		status = http.StatusConflict
 	}
 	writeJSON(w, status, apiResponse{Error: err.Error()})

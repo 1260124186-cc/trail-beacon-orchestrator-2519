@@ -2,6 +2,7 @@ package store
 
 import (
 	"example.com/trailbeacon/internal/domain"
+	"fmt"
 	"sort"
 	"sync"
 )
@@ -19,7 +20,7 @@ func (m *Memory) CreateBeacon(beacon domain.Beacon) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if _, ok := m.beacons[beacon.ID]; ok {
-		return domain.ErrBeaconExists
+		return fmt.Errorf("create beacon %s: %w", beacon.ID, domain.ErrBeaconExists)
 	}
 	m.beacons[beacon.ID] = beacon
 	return nil
