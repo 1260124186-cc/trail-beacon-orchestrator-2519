@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "trail-beacon-orchestrator",
+  "summary": "为山地巡护团队汇聚路线信标状态和维护信息的 Go HTTP 服务",
+  "user_roles": ["巡护员", "值班协调员", "系统集成方"],
+  "entities": ["Beacon", "Signal", "RouteSnapshot", "MaintenanceNote"],
+  "workflows": [
+    {"id":"register-beacon","name":"登记路线信标","actor":"值班协调员","entry":"POST /v1/beacons","steps":["校验路线、坐标和唯一标识","创建可接收信号的活动信标"],"success":"返回 beacon_id 和 active 状态","failure":"重复 ID 或坐标错误返回 4xx","verification":"创建后查询路线快照"},
+    {"id":"ingest-signal","name":"接收信标信号","actor":"系统集成方","entry":"POST /v1/beacons/{id}/signals","steps":["校验信号时间、温度和电量","更新最近活动并计算健康等级"],"success":"返回 accepted 与健康等级","failure":"未知信标或越界读数返回错误","verification":"提交信号后查询快照"},
+    {"id":"review-route","name":"查看路线快照","actor":"巡护员","entry":"GET /v1/routes/{route}/snapshot","steps":["收集路线节点及最近信号","按风险等级聚合并排序"],"success":"返回节点列表和风险计数","failure":"未知路线返回空快照","verification":"登记和上报后读取快照"},
+    {"id":"coordinate-maintenance","name":"记录现场维护","actor":"值班协调员","entry":"POST /v1/beacons/{id}/maintenance","steps":["校验维护备注","写入备注并更新维护状态"],"success":"返回维护记录和节点状态","failure":"空备注或未知节点拒绝写入","verification":"维护后快照展示维护标记"}
+  ],
+  "module_plan": [
+    {"package":"internal/domain","workflow_ids":["register-beacon","ingest-signal","review-route","coordinate-maintenance"]},
+    {"package":"internal/store","workflow_ids":["register-beacon","ingest-signal","review-route","coordinate-maintenance"]},
+    {"package":"internal/service","workflow_ids":["register-beacon","ingest-signal","review-route","coordinate-maintenance"]},
+    {"package":"internal/httpapi","workflow_ids":["register-beacon","ingest-signal","review-route","coordinate-maintenance"]}
+  ],
+  "interfaces": [
+    {"name":"beacon registration API","workflow_ids":["register-beacon"]},
+    {"name":"signal ingestion API","workflow_ids":["ingest-signal"]},
+    {"name":"route snapshot API","workflow_ids":["review-route"]},
+    {"name":"maintenance API","workflow_ids":["coordinate-maintenance"]}
+  ]
+}

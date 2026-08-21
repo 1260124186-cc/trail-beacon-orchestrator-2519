@@ -1,0 +1,52 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "TRAIL_BEACON_ADDR=:18180 go run ./cmd/trailbeacon",
+    "health": {
+      "url": "http://127.0.0.1:18180/healthz",
+      "method": "GET",
+      "status": 200,
+      "contains": "ok"
+    },
+    "api": {
+      "url": "http://127.0.0.1:18180/v1/info",
+      "method": "GET",
+      "status": 200,
+      "contains": "trail-beacon"
+    },
+    "startup_timeout_seconds": 20
+  },
+  "workflow_checks": [
+    {
+      "workflow_id": "register-beacon",
+      "url": "http://127.0.0.1:18180/v1/beacons",
+      "method": "POST",
+      "status": 201,
+      "body": "{\"id\":\"audit-beacon\",\"route\":\"north-loop\",\"latitude\":35.1,\"longitude\":139.1}",
+      "contains": "audit-beacon"
+    },
+    {
+      "workflow_id": "ingest-signal",
+      "url": "http://127.0.0.1:18180/v1/beacons/audit-beacon/signals",
+      "method": "POST",
+      "status": 202,
+      "body": "{\"recorded_at\":\"2026-08-21T00:00:00Z\",\"battery\":88,\"temperature\":18.5}",
+      "contains": "accepted"
+    },
+    {
+      "workflow_id": "review-route",
+      "url": "http://127.0.0.1:18180/v1/routes/north-loop/snapshot",
+      "method": "GET",
+      "status": 200,
+      "contains": "north-loop"
+    },
+    {
+      "workflow_id": "coordinate-maintenance",
+      "url": "http://127.0.0.1:18180/v1/beacons/audit-beacon/maintenance",
+      "method": "POST",
+      "status": 201,
+      "body": "{\"note\":\"tightened housing\",\"operator\":\"audit\"}",
+      "contains": "tightened housing"
+    }
+  ]
+}
