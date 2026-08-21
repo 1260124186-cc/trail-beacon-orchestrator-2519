@@ -80,3 +80,11 @@ func SignalWindow(items []Signal, from, to time.Time) []Signal {
 	}
 	return result
 }
+
+// AcceptsSignal reports whether a signal can update the beacon's current reading.
+func (b Beacon) AcceptsSignal(signal Signal) bool {
+	if b.LastSignalAt == nil {
+		return true
+	}
+	return !signal.RecordedAt.Before(*b.LastSignalAt)
+}

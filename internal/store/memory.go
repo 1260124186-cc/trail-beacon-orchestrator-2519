@@ -67,3 +67,12 @@ func (m *Memory) Reset() {
 	m.beacons = make(map[string]domain.Beacon)
 	m.signals = make(map[string][]domain.Signal)
 }
+
+func (m *Memory) SaveBeaconIfNewer(beacon domain.Beacon) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	current, ok := m.beacons[beacon.ID]
+	if !ok || current.LastSignalAt == nil || beacon.LastSignalAt == nil || !beacon.LastSignalAt.Before(*current.LastSignalAt) {
+		m.beacons[beacon.ID] = beacon
+	}
+}

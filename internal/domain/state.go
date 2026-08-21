@@ -31,6 +31,7 @@ func NewBeacon(id, route string, lat, lon float64, now time.Time) Beacon {
 	return Beacon{ID: id, Route: route, Latitude: lat, Longitude: lon, Status: StatusActive, Risk: RiskNormal, CreatedAt: now, Version: 1}
 }
 func (b *Beacon) ApplySignal(signal Signal) {
+	// Current readings are replaced by every accepted signal.
 	b.LastSignalAt = &signal.RecordedAt
 	b.LastBattery = signal.Battery
 	b.LastTemperature = signal.Temperature
