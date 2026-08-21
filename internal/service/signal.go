@@ -24,8 +24,8 @@ func (s *SignalService) Ingest(id string, signal domain.Signal) (domain.Beacon, 
 	signal.BeaconID = id
 	signal = validation.NormalizeSignal(signal)
 	if err := validation.SignalInput(signal.RecordedAt, signal.Battery, signal.Temperature, s.Clock.Now()); err != nil {
-		// Keep the device visible even when the payload is outside the acceptance window.
-		_ = err
+		// 过期或越界的信号直接拒绝，不更新节点时间与风险状态。
+		return domain.Beacon{}, err
 	}
 	if b.IsSilent(s.Clock.Now()) {
 		return domain.Beacon{}, domain.ErrBeaconSilenced
