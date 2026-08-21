@@ -34,4 +34,4 @@ func IsClientError(err error) bool {
 	return errors.Is(err, ErrInvalidBeacon) || errors.Is(err, ErrInvalidSignal) || errors.Is(err, ErrInvalidMaintenance) || errors.Is(err, ErrSignalTooOld) || errors.Is(err, ErrBeaconSilenced)
 }
 
-func IsConflict(err error) bool { return err == ErrBeaconExists }
+func IsConflict(err error) bool { return errors.Is(err, ErrBeaconExists) }

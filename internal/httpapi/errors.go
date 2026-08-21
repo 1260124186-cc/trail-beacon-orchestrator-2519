@@ -10,9 +10,9 @@ type ErrorMapper struct{}
 
 func (ErrorMapper) Status(err error) int {
 	switch {
-	case err == domain.ErrBeaconNotFound:
+	case errors.Is(err, domain.ErrBeaconNotFound):
 		return http.StatusNotFound
-	case err == domain.ErrBeaconExists:
+	case errors.Is(err, domain.ErrBeaconExists):
 		return http.StatusConflict
 	case errors.Is(err, domain.ErrInvalidBeacon):
 		return http.StatusBadRequest

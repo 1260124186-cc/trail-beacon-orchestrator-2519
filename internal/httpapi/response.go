@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"encoding/json"
+	"errors"
 	"example.com/trailbeacon/internal/domain"
 	"net/http"
 )
@@ -12,11 +13,12 @@ func writeJSON(w http.ResponseWriter, status int, value any) {
 	_ = json.NewEncoder(w).Encode(value)
 }
 func writeError(w http.ResponseWriter, err error) {
+	// 用 errors.Is 穿透 store/service 两层 %w 包装，让重复登记沿调用链返回 409
 	status := http.StatusBadRequest
-	if err == domain.ErrBeaconNotFound {
+	if errors.Is(err, domain.ErrBeaconNotFound) {
 		status = http.StatusNotFound
 	}
-	if err == domain.ErrBeaconExists {
+	if errors.Is(err, domain.ErrBeaconExists) {
 		status = http.StatusConflict
 	}
 	writeJSON(w, status, apiResponse{Error: err.Error()})
