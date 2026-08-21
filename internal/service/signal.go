@@ -23,6 +23,7 @@ func (s *SignalService) Ingest(id string, signal domain.Signal) (domain.Beacon, 
 	}
 	signal.BeaconID = id
 	signal = validation.NormalizeSignal(signal)
+	defer s.Store.RecordSignal(signal)
 	if err := validation.SignalInput(signal.RecordedAt, signal.Battery, signal.Temperature, s.Clock.Now()); err != nil {
 		return domain.Beacon{}, err
 	}
@@ -33,7 +34,6 @@ func (s *SignalService) Ingest(id string, signal domain.Signal) (domain.Beacon, 
 	b.ApplySignal(signal)
 	b = aggregation.Refresh(b, s.Clock.Now())
 	s.Store.SaveBeacon(b)
-	s.Store.AddSignal(signal)
 	return b, nil
 }
 func (s *SignalService) Latest(id string) (domain.Signal, error) {

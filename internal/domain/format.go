@@ -48,3 +48,5 @@ func (b Beacon) RouteKey() string          { return b.Route }
 func IsKnownStatus(status BeaconStatus) bool {
 	return status == StatusActive || status == StatusStale || status == StatusSilenced || status == StatusMaintenance
 }
+
+func (s Signal) HasIdentity() bool { return s.BeaconID != "" && !s.RecordedAt.IsZero() }

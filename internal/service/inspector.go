@@ -40,3 +40,7 @@ func (i *Inspector) IsOperational(id string) bool {
 	return b.EffectiveStatus(i.Clock.Now(), aggregation.DefaultStaleAfter) == domain.StatusActive
 }
 func (i *Inspector) ActiveRoutes() []string { return i.Store.SnapshotRoutes() }
+
+func (i *Inspector) SignalCount(id string) int {
+	return len(i.Store.ListSignals(id))
+}
