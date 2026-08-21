@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"example.com/trailbeacon/internal/aggregation"
 	"example.com/trailbeacon/internal/clock"
 	"example.com/trailbeacon/internal/domain"
@@ -17,6 +18,11 @@ func NewSignalService(s *store.Memory, c clock.Clock) *SignalService {
 	return &SignalService{Store: s, Clock: c}
 }
 func (s *SignalService) Ingest(id string, signal domain.Signal) (domain.Beacon, error) {
+	return s.IngestContext(context.Background(), id, signal)
+}
+
+func (s *SignalService) IngestContext(ctx context.Context, id string, signal domain.Signal) (domain.Beacon, error) {
+	_ = ctx
 	b, ok := s.Store.GetBeacon(id)
 	if !ok {
 		return domain.Beacon{}, domain.ErrBeaconNotFound
@@ -33,7 +39,7 @@ func (s *SignalService) Ingest(id string, signal domain.Signal) (domain.Beacon, 
 	b.ApplySignal(signal)
 	b = aggregation.Refresh(b, s.Clock.Now())
 	s.Store.SaveBeacon(b)
-	s.Store.AddSignal(signal)
+	s.Store.AddSignalContext(ctx, signal)
 	return b, nil
 }
 func (s *SignalService) Latest(id string) (domain.Signal, error) {

@@ -32,7 +32,7 @@ func (s *Server) signals(w http.ResponseWriter, r *http.Request, id string) {
 		writeError(w, domain.ErrInvalidSignal)
 		return
 	}
-	beacon, err := s.Signal.Ingest(id, domain.Signal{RecordedAt: req.RecordedAt, Battery: req.Battery, Temperature: req.Temperature})
+	beacon, err := s.Signal.IngestContext(r.Context(), id, domain.Signal{RecordedAt: req.RecordedAt, Battery: req.Battery, Temperature: req.Temperature})
 	if err != nil {
 		writeError(w, err)
 		return

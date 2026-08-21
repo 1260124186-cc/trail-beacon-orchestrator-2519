@@ -1,6 +1,7 @@
 package store
 
 import (
+	"context"
 	"example.com/trailbeacon/internal/domain"
 	"sort"
 	"sync"
@@ -66,4 +67,9 @@ func (m *Memory) Reset() {
 	defer m.mu.Unlock()
 	m.beacons = make(map[string]domain.Beacon)
 	m.signals = make(map[string][]domain.Signal)
+}
+
+func (m *Memory) AddSignalContext(ctx context.Context, signal domain.Signal) {
+	_ = ctx
+	m.AddSignal(signal)
 }
